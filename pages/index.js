@@ -10,6 +10,9 @@ import { presentEvent } from '../lib/format';
 
 const nf = new Intl.NumberFormat('en-GB');
 
+// A number only appears on the homepage once it is big enough to impress.
+const STAT_MINIMUMS = { members: 50, joinedWeek: 5, meetingsMonth: 5 };
+
 function Icon({ name, size = 28 }) {
   const common = {
     width: size,
@@ -105,6 +108,12 @@ export default function Home({ events, stats, deleted }) {
   const { viewer } = useSite();
   const preview = events.slice(0, 3);
   const joinHref = viewer ? '/events' : '/signup';
+  const statItems = [
+    { value: stats.members, min: STAT_MINIMUMS.members, label: 'Businesses registered' },
+    { value: stats.joinedWeek, min: STAT_MINIMUMS.joinedWeek, label: 'Joined in the last week' },
+    { value: stats.meetingsMonth, min: STAT_MINIMUMS.meetingsMonth, label: 'Meetings this month' },
+    { value: REGIONS.length, min: 0, label: 'UK regions covered' },
+  ].filter((item) => item.value >= item.min);
 
   return (
     <>
@@ -177,26 +186,18 @@ export default function Home({ events, stats, deleted }) {
         </div>
       </section>
 
-      <section className="hx-stats" aria-label="NetworkHuddle in numbers">
-        <div className="container hx-stats-inner">
-          <div>
-            <span className="hx-stat-num">{nf.format(stats.members)}</span>
-            <span className="hx-stat-label">Businesses registered</span>
+      {statItems.length >= 2 ? (
+        <section className="hx-stats" aria-label="NetworkHuddle in numbers">
+          <div className="container hx-stats-inner" style={{ gridTemplateColumns: `repeat(${statItems.length}, 1fr)` }}>
+            {statItems.map((item) => (
+              <div key={item.label}>
+                <span className="hx-stat-num">{nf.format(item.value)}</span>
+                <span className="hx-stat-label">{item.label}</span>
+              </div>
+            ))}
           </div>
-          <div>
-            <span className="hx-stat-num">{nf.format(stats.joinedWeek)}</span>
-            <span className="hx-stat-label">Joined in the last week</span>
-          </div>
-          <div>
-            <span className="hx-stat-num">{nf.format(stats.meetingsMonth)}</span>
-            <span className="hx-stat-label">Meetings this month</span>
-          </div>
-          <div>
-            <span className="hx-stat-num">{REGIONS.length}</span>
-            <span className="hx-stat-label">UK regions covered</span>
-          </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       <section className="section">
         <div className="container">
