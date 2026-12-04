@@ -5,7 +5,7 @@ export default function Document() {
     <Html lang="en-GB">
       <Head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <meta name="theme-color" content="#123c3a" />
+        <meta name="theme-color" content="#0f1f45" />
       </Head>
       <body>
         <Main />
